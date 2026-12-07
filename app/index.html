@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiftAtlas — Automated Macro Scouting for League of Legends</title>
+<meta name="description" content="RiftAtlas turns pro-play match data into a prescriptive macro game plan: how to beat any LCS team, with the evidence for every call. Built for the Cloud9 x JetBrains Hackathon 2026, Category 2.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="logo">Rift<span>Atlas</span></div>
+    <div class="tagline">Automated Macro Scouting — League of Legends</div>
+    <span class="badge">SAMPLE DATA — modeled on the GRID LoL schema</span>
+    <nav>
+      <a href="#plan">Game plan</a>
+      <a href="#fingerprint">DNA</a>
+      <a href="#map">Pathing</a>
+      <a href="#ledger">Trades</a>
+      <a href="#matches">Matches</a>
+      <a href="#method">Method</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="controls">
+      <div class="control">
+        <label>Team to scout</label>
+        <div class="team-picker" id="teamPicker"></div>
+      </div>
+      <div class="control">
+        <label>Map phase</label>
+        <div class="phase-toggle" id="phaseToggle">
+          <button class="phase-btn" data-phase="early">Early 0–14</button>
+          <button class="phase-btn" data-phase="mid">Mid 14–25</button>
+          <button class="phase-btn" data-phase="late">Late 25+</button>
+          <button class="phase-btn active" data-phase="full">Full game</button>
+        </div>
+      </div>
+    </div>
+    <p class="small muted" style="margin:12px 0 0">
+      Pick a team. RiftAtlas reads every game that team played in the dataset and writes the
+      game plan a coach would hand the players: what the opponent does, when they do it, and
+      exactly what to do about it — with the sample size behind every claim.
+      Draft dashboards tell you <i>who</i> they pick. RiftAtlas tells you <i>how they win</i>.
+    </p>
+  </section>
+
+  <section class="panel plan-card" id="plan">
+    <h2><span class="kicker">Headline — the prescriptive layer</span><span id="planTitle">How to win</span></h2>
+    <div id="planBody"></div>
+  </section>
+
+  <div class="grid-2">
+    <section class="panel" id="identity">
+      <h2><span class="kicker">Team identity</span><span id="identityTitle">—</span></h2>
+      <div class="tiles" id="identityTiles"></div>
+      <p class="small muted" id="identityNote" style="margin-top:10px"></p>
+    </section>
+
+    <section class="panel" id="fingerprint">
+      <h2><span class="kicker">Macro DNA — 8 dimensions vs league average</span><span id="fpTitle">—</span></h2>
+      <div id="fingerprintBody"></div>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>Team</span>
+        <span><i style="background:#5b6b7d"></i>League average</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" id="map">
+    <h2><span class="kicker">Full-game jungle pathing — not just the first clear</span><span id="mapTitle">Where their jungler lives</span></h2>
+    <div class="map-wrap">
+      <svg class="map-svg" id="riftMap" viewBox="0 0 600 600" role="img" aria-label="Summoner's Rift schematic with jungler pathing"></svg>
+      <div class="map-legend" id="mapLegend"></div>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <section class="panel" id="ledger">
+      <h2><span class="kicker">Objective trade ledger — what they give, what they take</span>Trade ledger</h2>
+      <div id="ledgerBody"></div>
+    </section>
+
+    <section class="panel" id="draft">
+      <h2><span class="kicker">Draft context — macro tied to draft</span>Draft context</h2>
+      <div id="draftBody"></div>
+    </section>
+  </div>
+
+  <section class="panel" id="phases">
+    <h2><span class="kicker">Phase profiles — early, mid, late</span>How they play each phase</h2>
+    <div class="grid-3" id="phaseCards"></div>
+  </section>
+
+  <section class="panel selfscout" id="selfscout">
+    <h2><span class="kicker">Self-scout — Cloud9 Kia, from the opponent's chair</span>What opponents will do to Cloud9</h2>
+    <div id="selfScoutBody"></div>
+  </section>
+
+  <section class="panel" id="matches">
+    <h2><span class="kicker">Evidence — every number traces to a match</span>Matches in this dataset</h2>
+    <div id="matchList"></div>
+  </section>
+</main>
+
+<footer class="site" id="method">
+  <section class="panel">
+    <h2>Method &amp; data provenance</h2>
+    <p>
+      RiftAtlas is a prescriptive macro scouting tool: it converts match events into a
+      game plan, a macro identity fingerprint, full-game jungle pathing, and an objective
+      trade ledger. It does <b>not</b> predict drafts, score vision (GRID's LoL feed has
+      no ward events), or show a pre-14-minute heatmap — those jobs already exist.
+    </p>
+    <details>
+      <summary>How each number is computed</summary>
+      <ul>
+        <li><b>Gold@15</b> — gold difference at 15:00, from per-minute gold snapshots; flipped for the red side.</li>
+        <li><b>Objective rates</b> — share of games where the team took the first dragon / first grubs / first herald / first baron, from objective events.</li>
+        <li><b>First gank</b> — earliest kill before 8:00 involving the jungler (killer or assist); lane from the kill's map zone.</li>
+        <li><b>Trade ledger</b> — within 90 seconds of a team taking grubs, did the opponent answer with a dragon (and vice versa)? Counted per game.</li>
+        <li><b>Jungle pathing</b> — median jungler position per phase, from sampled position snapshots (every 30 s). Phase medians are connected into a route.</li>
+        <li><b>Macro DNA</b> — 8 dimensions, each 0–100, normalized against the league's min–max across all 8 teams in the dataset.</li>
+        <li><b>Game-plan rules</b> — fire only when a tendency clears a threshold (e.g. grubs-first rate ≥ 55% over ≥ 20 games) and always carry the sample size.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Dataset</summary>
+      <p>
+        <b>Sample dataset, clearly labeled.</b> 140 games across 8 LCS teams (Cloud9 Kia, Team Liquid,
+        FlyQuest, 100 Thieves, Shopify Rebellion, Dignitas, Sentinels, Disguised), generated by a seeded
+        simulator (<code>tools/make-sample-pack.mjs</code>, seed 20261209) that models the real GRID LoL
+        event schema: kills with map positions, objectives (dragon / grubs / herald / baron), towers,
+        per-minute gold, draft picks and bans, and jungler position samples. Team tendencies in the
+        sample are hand-set per team (e.g. FlyQuest dragon-first, Team Liquid grubs-first) so the
+        fingerprint differences are real differences in the data, not noise. The real GRID feed is
+        proprietary and hackathon-only; this sample stands in until GRID credentials are wired up —
+        the analytics module consumes the same event shapes, so the swap is a data swap, not a rewrite.
+        No stat on this page is invented: every number is computed from the games listed below.
+      </p>
+    </details>
+    <p class="small">
+      Built with JetBrains WebStorm + Junie. Static site, no backend, no paid APIs.
+      Source: <a href="https://github.com/agusher21/c9-riftatlas">github.com/agusher21/c9-riftatlas</a> ·
+      Methodology: <a href="https://github.com/agusher21/c9-riftatlas/blob/main/METHODOLOGY.md">METHODOLOGY.md</a>
+    </p>
+  </section>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
