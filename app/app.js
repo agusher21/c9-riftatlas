@@ -1,4 +1,4 @@
-// RiftAtlas — Automated Macro Scouting (sample-data build)
+// RiftAtlas — Automated Macro Scouting (real GRID data build)
 // Loads the dataset, renders the prescriptive game plan, macro DNA,
 // pathing map, trade ledger, phase profiles, draft context, self-scout and
 // the match-by-match evidence trail.
@@ -32,7 +32,7 @@ const fmtGold = (g) => (g === null || g === undefined ? "—" : (g >= 0 ? "+" : 
 let GAMES = [];
 let PROFILES = null;
 let TEAM_BY_ID = {};
-let state = { team: "FLY", phase: "full" };
+let state = { team: null, phase: "full" };
 
 const PHASES = { early: "Early (0–14)", mid: "Mid (14–25)", late: "Late (25+)", full: "Full game" };
 const PHASE_COLORS = { early: "#3fce7c", mid: "#f2b234", late: "#ff5d5d" };
@@ -48,6 +48,8 @@ async function load() {
   GAMES = Array.isArray(gamesDoc) ? gamesDoc : gamesDoc.games;
   PROFILES = profiles;
   for (const p of PROFILES.teams) TEAM_BY_ID[p.teamId] = p.team;
+  // Default team: Cloud9 Kia by tag (team ids are numeric GRID ids, not tags).
+  state.team = (PROFILES.teams.find((t) => t.team.tag === "C9") || PROFILES.teams[0]).teamId;
   // Shareable scout links: ?team=DIG&phase=early&open=S0075
   const q = new URLSearchParams(location.search);
   if (q.get("team") && TEAM_BY_ID[q.get("team")]) state.team = q.get("team");
@@ -113,7 +115,7 @@ function renderPlan(prof) {
   const rules = prof.gamePlan || [];
   const body = $("planBody");
   if (!rules.length) {
-    body.innerHTML = `<p class="plan-none">No tendency in this sample clears the evidence threshold — this team plays balanced macro with no single exploitable habit. That itself is the read: win on execution, not on a pattern.</p>`;
+    body.innerHTML = `<p class="plan-none">No tendency in these ${prof.n} games clears the evidence threshold — this team plays balanced macro with no single exploitable habit. That itself is the read: win on execution, not on a pattern.</p>`;
     return;
   }
   body.innerHTML = rules.map((r) => `
@@ -125,15 +127,18 @@ function renderPlan(prof) {
         <span class="chip">n = ${r.n} games</span>
       </div>
     </div>`).join("") +
-    `<p class="small muted" style="margin-top:10px">Rules fire only when a tendency clears a threshold over a real sample (see Method). Nothing here is a guess: each line is a counted behavior in the ${prof.n} games below.</p>`;
+    `<p class="small muted" style="margin-top:10px">Rules fire only when a tendency clears a threshold over ${prof.n} games (see Method). Nothing here is a guess: each line is a counted behavior in the ${prof.n} games below.</p>`;
 }
 
 // ---- 2. Identity ----
 function renderIdentity(prof) {
   $("identityTitle").textContent = `${prof.team.name} — ${prof.style}`;
   const gank = prof.firstGank;
+  const meta = PROFILES.meta || {};
+  const leaguesShort = (meta.leagues || "").split(" / ").map((s) => s.replace(" North", " N").replace(" South", " S")).join(" · ");
+  const scopeLine = [leaguesShort, meta.games ? `${meta.games.toLocaleString("en-US")} games` : "", meta.dateRange || ""].filter(Boolean).join(" · ");
   $("identityTiles").innerHTML = `
-    <div class="tile"><div class="t-label">Games</div><div class="t-value">${prof.n}</div><div class="t-sub">LCS Split 1 2026 · sample</div></div>
+    <div class="tile"><div class="t-label">Games</div><div class="t-value">${prof.n}</div><div class="t-sub">${scopeLine}</div></div>
     <div class="tile"><div class="t-label">Win rate</div><div class="t-value">${pct1(prof.winRate)}</div><div class="t-sub">${Math.round(prof.winRate * prof.n / 100)}W – ${prof.n - Math.round(prof.winRate * prof.n / 100)}L</div></div>
     <div class="tile"><div class="t-label">Gold @ 15</div><div class="t-value">${fmtGold(prof.goldDiffAt15)}</div><div class="t-sub">avg gold diff at 15:00</div></div>
     <div class="tile"><div class="t-label">First dragon</div><div class="t-value">${pct1(prof.firstObjective.dragon.rate)}</div><div class="t-sub">of games</div></div>
@@ -144,7 +149,7 @@ function renderIdentity(prof) {
   const lanes = Object.entries(gank.lanes).sort((a, b) => b[1] - a[1]);
   $("identityNote").textContent = lanes.length && gank.n
     ? `First ganks go ${lanes.map(([l, v]) => `${l} ${pct1(v)}`).join(" · ")} — the lane they gank first is where their early game lives.`
-    : "No pre-8:00 jungle gank recorded in this sample.";
+    : "No pre-8:00 jungle gank recorded in these games.";
 }
 
 // ---- 3. Macro DNA fingerprint ----
@@ -240,7 +245,7 @@ function renderMap(teamId, games) {
       <li><span class="phase-dot" style="background:${PHASE_COLORS.mid}"></span><b>Mid (14–25)</b> — where they rotate once lanes break, around 19:30, ${fmtMedian("mid")}.</li>
       <li><span class="phase-dot" style="background:${PHASE_COLORS.late}"></span><b>Late (25+)</b> — where they play the endgame, around 25:00, ${fmtMedian("late")}.</li>
       <li>Dashed line connects the three phase medians — the <b>full-game route</b>, not just the first clear.</li>
-      <li>Diamonds are first ganks (pre-8:00 jungle kills): <span style="color:#2f9dff">■</span> top, <span style="color:#e8eef4">■</span> mid, <span style="color:#ff5d5d">■</span> bot — ${ganks.length} in this sample.</li>
+      <li>Diamonds are first ganks (pre-8:00 jungle kills): <span style="color:#2f9dff">■</span> top, <span style="color:#e8eef4">■</span> mid, <span style="color:#ff5d5d">■</span> bot — ${ganks.length} in these games.</li>
       <li>Pick one phase above to see that phase's raw jungler samples as faint dots. A jungler who lives topside early and botside late is playing for a different win condition than one who never moves.</li>
     </ul>`;
 }
@@ -325,9 +330,10 @@ function renderPhases(prof, teamId, games) {
     ]);
 }
 
-// ---- 8. Self-scout (always Cloud9 Kia) ----
+// ---- 8. Self-scout (always Cloud9 Kia, found by tag) ----
 function renderSelfScout() {
-  const c9 = profileOf("C9");
+  const c9 = PROFILES.teams.find((t) => t.team.tag === "C9") || PROFILES.teams[0];
+  if (!c9) { $("selfScoutBody").innerHTML = `<p class="muted">No team data loaded.</p>`; return; }
   const rules = c9.gamePlan || [];
   const weakest = [...c9.fingerprint].sort((a, b) => (a.norm ?? 50) - (b.norm ?? 50))[0];
   const fpLabel = (key) => (c9.fingerprint.find((d) => d.key === key) || {}).label || key;
@@ -335,7 +341,7 @@ function renderSelfScout() {
     <p><b>${c9.team.name}</b> — ${c9.style} · ${c9.n} games · ${pct1(c9.winRate)} win rate · Gold@15 ${fmtGold(c9.goldDiffAt15)}.</p>
     <p class="muted">Read your own team the way an opponent would. These are the lines an opposing coach writes on their whiteboard:</p>
     ${rules.length ? `<ul>${rules.map((r) => `<li><b>${r.title}.</b> ${r.action} <span class="muted small">(${r.evidence})</span></li>`).join("")}</ul>`
-      : `<p class="muted">No single tendency clears the threshold — C9's macro is balanced in this sample.</p>`}
+      : `<p class="muted">No single tendency clears the threshold — C9's macro is balanced across these games.</p>`}
     <p>Weakest DNA dimension vs the league: <b>${fpLabel(weakest.key)}</b> (${weakest.norm ?? "—"}/100). That is the first thing to fix in scrims — opponents already see it.</p>`;
 }
 
