@@ -105,7 +105,7 @@ c9-riftatlas/
 - [x] Methodology write-up (`METHODOLOGY.md`)
 - [x] Built with a JetBrains tool (WebStorm + Junie — see `AI_SHOWCASE.md`)
 - [x] Demo video (< 3 min, YouTube) — https://youtu.be/6K9lDBypTM8 (Unlisted, 2:03)
-- [ ] Devpost submission — held for approval
+- [x] Devpost submission — SUBMITTED 8 Dec 2026: https://devpost.com/software/riftatlas (submission 1341173)
 
 Deadline: 12 Jan 2027, 11:00 AM PT.
 
