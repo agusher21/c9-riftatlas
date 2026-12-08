@@ -20,7 +20,7 @@ The Cloud9 x JetBrains Hackathon requires every submission to be built with at l
 
 ## Verification
 
-- 14 automated tests (`node --test tests/analytics.test.mjs`), all passing.
+- 19 automated tests (`node --test tests/`), all passing.
 - End-to-end run of the deployed app: all views, team switching, phase toggle, match expansion — zero console errors, screenshots on file.
 - No paid APIs, no paid JetBrains features beyond the standard WebStorm + Junie workflow. Static site, zero backend.
 

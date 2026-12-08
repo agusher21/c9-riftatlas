@@ -5,7 +5,7 @@
 RiftAtlas is not a macro dashboard. It is a **prescriptive macro game-plan generator**: pick an opponent, and it writes the game plan a coach would hand the players — what the opponent does on the map, when they do it, and exactly what to do about it, with the sample size behind every claim.
 
 **Live demo:** https://c9-riftatlas.vercel.app
-**Demo video:** _coming — held for approval before recording_
+**Demo video:** https://youtu.be/6K9lDBypTM8
 
 ## The problem
 
@@ -104,7 +104,7 @@ c9-riftatlas/
 - [x] Public GitHub repo, MIT license
 - [x] Methodology write-up (`METHODOLOGY.md`)
 - [x] Built with a JetBrains tool (WebStorm + Junie — see `AI_SHOWCASE.md`)
-- [ ] Demo video (< 3 min, YouTube) — held for approval
+- [x] Demo video (< 3 min, YouTube) — https://youtu.be/6K9lDBypTM8 (Unlisted, 2:03)
 - [ ] Devpost submission — held for approval
 
 Deadline: 12 Jan 2027, 11:00 AM PT.
